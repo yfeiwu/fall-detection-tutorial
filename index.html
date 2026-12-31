@@ -7,136 +7,201 @@
 <link rel="icon" href="data:,">
 <title>摔倒检测训练全过程教学</title>
 <style>
+/* UI/UX Pro Max 设计系统 · AI-Native UI
+   Primary #7C3AED / Secondary #A78BFA / Accent #0891B2
+   Background #FAF5FF / Foreground #1E1B4B / Border #DDD6FE */
 :root{
-  --bg:#eef2f5; --card:#ffffff; --ink:#16222e; --muted:#5b6b7a; --line:#d8e1e8;
-  --teal:#0b7a78; --teal-soft:#e0f2f1; --navy:#132a3d; --amber:#e07a1f; --amber-soft:#fdf0e2;
-  --red:#c93b3b; --code-bg:#10222f; --code-ink:#d7e8f2;
+  --bg:#FAF5FF; --card:#FFFFFF; --ink:#1E1B4B; --muted:#475569; --line:#DDD6FE;
+  --primary:#7C3AED; --primary-deep:#5B21B6; --secondary:#A78BFA;
+  --accent:#0891B2; --accent-deep:#0E7490; --accent-soft:#E0F7FA;
+  --primary-soft:#EDE9FE; --muted-bg:#ECEEF9; --red:#DC2626; --red-soft:#FEE2E2;
+  --amber:#B45309; --amber-soft:#FEF3C7;
+  --code-bg:#17122E; --code-ink:#E6E1FA; --code-dim:#9B8FD4;
+  --shadow:0 1px 2px rgba(30,27,75,.05),0 8px 24px -8px rgba(124,58,237,.14);
+  --shadow-lg:0 2px 4px rgba(30,27,75,.05),0 20px 44px -16px rgba(124,58,237,.25);
+  --grad:linear-gradient(120deg,#7C3AED,#0891B2);
+  --radius:20px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#0d151d; --card:#16222e; --ink:#e8f0f6; --muted:#9db0c0; --line:#2a3c4c;
-    --teal:#2ec4c0; --teal-soft:#12343a; --navy:#0a1a28; --amber:#f09a4a; --amber-soft:#33241a;
-    --code-bg:#08131c; --code-ink:#d7e8f2; }
+  :root{
+    --bg:#120E24; --card:#1C1733; --ink:#EDE9FE; --muted:#B8B2D9; --line:#342B57;
+    --primary:#A78BFA; --primary-deep:#C4B5FD; --accent:#22D3EE; --accent-deep:#67E8F9;
+    --accent-soft:#12303B; --primary-soft:#2A2148; --muted-bg:#241C40;
+    --red:#F87171; --red-soft:#3B1D24; --amber:#FBBF24; --amber-soft:#38300F;
+    --code-bg:#0C0918; --code-ink:#E6E1FA;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.45);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.3),0 20px 44px -16px rgba(0,0,0,.55);
+  }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
-  line-height:1.75;font-size:16px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  line-height:1.75;font-size:16.5px;-webkit-font-smoothing:antialiased;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px 72px}
 button{font:inherit;cursor:pointer;min-height:40px}
-a{color:var(--teal)}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
-  background:var(--teal-soft);padding:1px 6px;border-radius:5px;word-break:break-all}
-
-/* hero */
-.hero{background:var(--navy);color:#eaf3f9;border-radius:0 0 22px 22px;padding:34px 22px 26px;margin:0 -16px 20px}
-.hero .tag{display:inline-block;background:rgba(46,196,192,.18);color:#7fe3df;border:1px solid rgba(46,196,192,.45);
-  padding:2px 12px;border-radius:999px;font-size:13px;margin-bottom:12px}
-.hero h1{margin:0 0 10px;font-size:clamp(26px,6vw,40px);line-height:1.25;letter-spacing:.01em}
-.hero p{margin:0;color:#b9cddd;max-width:720px}
-.hero .route{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:#dbe9f3}
-.hero .route b{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:3px 12px;border-radius:999px;font-weight:600}
-.hero .route span{color:#7fe3df}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px}
-.nav a{text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
-  padding:7px 14px;border-radius:999px;font-size:14px;min-height:38px;display:inline-flex;align-items:center}
-.nav a:hover{border-color:var(--teal);color:var(--teal)}
-
-h2{font-size:24px;margin:36px 0 6px;line-height:1.35}
-h2 .no{color:var(--teal);margin-right:8px}
-.lede{color:var(--muted);margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
-.card h3{margin:0 0 8px;font-size:18px}
+a{color:var(--primary-deep)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+code{font-family:ui-monospace,"Roboto Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;
+  background:var(--primary-soft);color:var(--primary-deep);padding:1px 7px;border-radius:6px;word-break:break-all}
+::selection{background:var(--secondary);color:#1E1B4B}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+.hero{position:relative;overflow:hidden;border-radius:0 0 32px 32px;
+  margin:0 -20px 8px;padding:56px 28px 44px;color:#F5F3FF;
+  background:linear-gradient(135deg,#2E1065 0%,#5B21B6 52%,#155E75 130%)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(560px 300px at 88% -10%,rgba(34,211,238,.35),transparent 65%),
+    radial-gradient(480px 320px at -8% 115%,rgba(167,139,250,.45),transparent 65%)}
+.hero>*{position:relative}
+.hero .tag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.28);color:#E9D5FF;padding:5px 14px;border-radius:999px;
+  font-size:13px;font-weight:600;letter-spacing:.04em;margin-bottom:20px}
+.hero h1{margin:0 0 16px;font-size:clamp(32px,6.4vw,54px);line-height:1.16;font-weight:800;letter-spacing:-.01em;max-width:760px}
+.hero h1 .grad{background:linear-gradient(92deg,#C4B5FD,#67E8F9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:#DDD6FE;max-width:720px;font-size:17px}
+.route{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14.5px}
+.route b{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);
+  padding:7px 16px;border-radius:999px;font-weight:600}
+.route b.hot{background:#fff;color:#5B21B6;border-color:#fff}
+.route .arr{color:#67E8F9;font-weight:700}
+.nav{position:sticky;top:12px;z-index:20;margin:18px 0 6px;display:flex;flex-wrap:wrap;gap:6px;
+  background:color-mix(in srgb,var(--card) 84%,transparent);backdrop-filter:blur(14px) saturate(1.4);
+  border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow)}
+.nav a{text-decoration:none;color:var(--muted);padding:8px 16px;border-radius:999px;
+  font-size:14.5px;font-weight:600;min-height:40px;display:inline-flex;align-items:center;
+  transition:background .2s ease,color .2s ease}
+.nav a:hover{background:var(--primary-soft);color:var(--primary-deep)}
+@media(max-width:640px){.nav{border-radius:24px}.nav a{padding:7px 12px;font-size:14px}}
+section{scroll-margin-top:96px}
+h2{font-size:clamp(24px,4.4vw,32px);margin:56px 0 8px;line-height:1.3;font-weight:800;letter-spacing:-.01em}
+h2 .no{display:inline-block;font-family:ui-monospace,"Roboto Mono",Menlo,monospace;font-size:.52em;font-weight:700;
+  vertical-align:.55em;margin-right:12px;padding:3px 10px;border-radius:999px;color:#fff;background:var(--grad)}
+.lede{color:var(--muted);margin:0 0 22px;max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px;margin:16px 0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:19px;font-weight:750}
 .card p{margin:8px 0}
 .muted{color:var(--muted)} .small{font-size:14px}
-
-/* metric cards */
-.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
-@media(min-width:720px){.metrics{grid-template-columns:repeat(4,1fr)}}
-.metric{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.metric .v{font-size:30px;font-weight:800;line-height:1.15;color:var(--teal)}
-.metric .v.amber{color:var(--amber)}
-.metric .k{font-weight:700;margin-top:2px}
-.metric .d{color:var(--muted);font-size:13px;line-height:1.55}
-
-/* data bar */
-.databar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:12px 0 6px;font-size:13px;font-weight:700;color:#fff}
-.databar .fall{background:var(--red);display:flex;align-items:center;justify-content:center;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden}
-.databar .normal{background:var(--teal);display:flex;align-items:center;justify-content:center;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden}
-
-/* steps */
-.step{display:grid;grid-template-columns:44px 1fr;gap:14px;background:var(--card);
-  border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin:14px 0}
-.step .num{width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;
-  font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
-.step h3{margin:4px 0 6px;font-size:19px}
-.step p{margin:7px 0}
-.step ul{margin:8px 0;padding-left:20px}
-.step li{margin:4px 0}
-.goal{background:var(--teal-soft);border-radius:10px;padding:10px 14px;font-size:14.5px;margin:10px 0}
-.warn{background:var(--amber-soft);border-radius:10px;padding:10px 14px;font-size:14.5px;margin:10px 0}
-@media(max-width:560px){.step{grid-template-columns:1fr}.step .num{width:36px;height:36px}}
-
-/* code */
-.codebox{position:relative;margin:12px 0}
-.codebox pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;
-  padding:16px;padding-top:44px;white-space:pre-wrap;word-break:break-word;
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65}
-.copybtn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.12);color:#eaf3f9;
-  border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 14px;font-size:13px;min-height:36px}
-.copybtn:active{background:rgba(255,255,255,.28)}
-.codebox .lang{position:absolute;top:14px;left:16px;color:#7fa6bd;font-size:12px;letter-spacing:.08em}
-
-/* chart */
-.chart-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 4px}
-.playbtn{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:8px 22px;font-weight:700;min-height:44px}
-input[type=range]{flex:1 1 180px;min-height:44px;accent-color:var(--teal)}
-.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-.readout div{background:var(--teal-soft);border-radius:12px;padding:10px 12px;text-align:center}
-.readout .rv{font-size:clamp(17px,5vw,22px);font-weight:800;line-height:1.2;white-space:nowrap}
-.readout .rk{font-size:12.5px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:20px 0}
+@media(min-width:760px){.metrics{grid-template-columns:repeat(4,1fr)}}
+.metric{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px 20px;box-shadow:var(--shadow);
+  transition:transform .25s ease,box-shadow .25s ease}
+.metric:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.metric::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--grad)}
+.metric .v{font-size:clamp(28px,4.6vw,38px);font-weight:800;line-height:1.12;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;color:var(--primary-deep)}
+.metric .v.cyan{color:var(--accent-deep)}
+.metric .k{font-weight:700;margin-top:4px}
+.metric .d{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:2px}
+.databar{display:flex;height:40px;border-radius:12px;overflow:hidden;margin:16px 0 8px;
+  font-size:13.5px;font-weight:700;color:#fff;box-shadow:var(--shadow)}
+.databar .fall{background:linear-gradient(120deg,#DC2626,#F87171);display:flex;align-items:center;justify-content:center;min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden}
+.databar .normal{background:linear-gradient(120deg,#7C3AED,#0891B2);display:flex;align-items:center;justify-content:center;min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden}
+.steps{position:relative;margin-top:8px}
+.steps::before{content:"";position:absolute;left:23px;top:28px;bottom:28px;width:2px;
+  background:linear-gradient(180deg,var(--secondary),var(--accent));opacity:.45;border-radius:2px}
+.step{position:relative;display:grid;grid-template-columns:48px 1fr;gap:18px;
+  background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:26px 26px 22px;margin:18px 0;box-shadow:var(--shadow);transition:box-shadow .25s ease}
+.step:hover{box-shadow:var(--shadow-lg)}
+.step .num{position:relative;z-index:1;width:48px;height:48px;border-radius:16px;background:var(--grad);
+  color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px -6px rgba(124,58,237,.55);font-variant-numeric:tabular-nums}
+.step h3{margin:8px 0 8px;font-size:20px;font-weight:750;line-height:1.4}
+.step p{margin:8px 0}
+.step ul{margin:10px 0;padding-left:22px}
+.step li{margin:5px 0}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--primary-soft);
+  border-radius:14px;padding:12px 16px;font-size:15px;margin:12px 0;font-weight:600}
+.goal svg{flex:none;margin-top:4px;color:var(--primary)}
+.warn{display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);
+  border-radius:14px;padding:12px 16px;font-size:15px;margin:12px 0}
+.warn svg{flex:none;margin-top:4px;color:var(--amber)}
+@media(max-width:560px){
+  .steps::before{left:19px}
+  .step{grid-template-columns:40px 1fr;gap:13px;padding:20px 18px 16px}
+  .step .num{width:40px;height:40px;border-radius:13px;font-size:17px}
+}
+.codebox{position:relative;margin:14px 0}
+.codebox pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:16px;
+  padding:18px 20px;padding-top:48px;white-space:pre-wrap;word-break:break-word;
+  font-family:ui-monospace,"Roboto Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13.5px;line-height:1.7;box-shadow:inset 0 0 0 1px rgba(167,139,250,.22)}
+.copybtn{position:absolute;top:9px;right:9px;background:rgba(255,255,255,.1);color:#EDE9FE;
+  border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 15px;font-size:13px;
+  font-weight:600;min-height:36px;transition:background .2s ease}
+.copybtn:hover{background:rgba(255,255,255,.22)}
+.codebox .lang{position:absolute;top:17px;left:20px;color:var(--code-dim);font-size:12px;
+  letter-spacing:.1em;font-weight:600;font-family:ui-monospace,Menlo,monospace}
+.chart-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 4px}
+.playbtn{display:inline-flex;align-items:center;gap:8px;background:var(--grad);color:#fff;border:none;
+  border-radius:999px;padding:10px 26px;font-weight:700;min-height:46px;
+  box-shadow:0 10px 22px -8px rgba(124,58,237,.6);transition:transform .2s ease,box-shadow .2s ease}
+.playbtn:hover{transform:translateY(-1px);box-shadow:0 14px 26px -8px rgba(124,58,237,.65)}
+input[type=range]{flex:1 1 180px;min-height:46px;accent-color:var(--primary);cursor:pointer}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.readout div{background:var(--muted-bg);border-radius:16px;padding:14px 12px;text-align:center}
+.readout .rv{font-size:clamp(18px,5vw,25px);font-weight:800;line-height:1.2;white-space:nowrap;
+  font-variant-numeric:tabular-nums;color:var(--primary-deep)}
+.readout .rk{font-size:12.5px;color:var(--muted);margin-top:2px}
 svg.chart{width:100%;height:auto;display:block}
-.stage-note{background:var(--amber-soft);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14.5px}
-
-/* table */
-table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
-th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.stage-note{background:var(--accent-soft);border-radius:14px;padding:13px 17px;margin-top:14px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
 th{color:var(--muted);font-weight:700}
-.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:700}
-.pill.fall{background:#fbe4e4;color:#a12b2b}
-.pill.normal{background:var(--teal-soft);color:var(--teal)}
-@media(prefers-color-scheme:dark){.pill.fall{background:#3a1d1d;color:#ff9d9d}}
-
-/* concepts + quiz */
-.grid2{display:grid;gap:12px}
-@media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
-details.concept{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px}
-details.concept summary{cursor:pointer;font-weight:700;font-size:16.5px;padding:12px 0;min-height:44px}
-details.concept p{margin:0 0 14px;color:var(--muted)}
-.quiz{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
-.quiz p{margin:4px 0 10px;font-weight:600}
-.quiz .ans{display:none;color:var(--muted);margin:10px 0 2px;font-weight:400}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
+.pill.fall{background:var(--red-soft);color:var(--red)}
+.pill.normal{background:var(--accent-soft);color:var(--accent-deep)}
+.grid2{display:grid;gap:14px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+details.concept{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:4px 20px;box-shadow:var(--shadow);transition:box-shadow .25s ease}
+details.concept:hover{box-shadow:var(--shadow-lg)}
+details.concept summary{cursor:pointer;font-weight:750;font-size:16.5px;padding:15px 0;min-height:48px;
+  list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.concept summary::-webkit-details-marker{display:none}
+details.concept summary::after{content:"+";flex:none;width:28px;height:28px;border-radius:50%;
+  background:var(--primary-soft);color:var(--primary-deep);font-size:19px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;transition:transform .25s ease}
+details.concept[open] summary::after{transform:rotate(45deg)}
+details.concept p{margin:0 0 16px;color:var(--muted)}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:20px 22px;margin:14px 0;box-shadow:var(--shadow)}
+.quiz p{margin:2px 0 14px;font-weight:650}
+.quiz .ans{display:none;color:var(--muted);margin:14px 0 2px;font-weight:400;
+  background:var(--muted-bg);border-radius:14px;padding:14px 17px}
 .quiz.open .ans{display:block}
-.reveal{background:none;border:1.5px solid var(--teal);color:var(--teal);border-radius:999px;
-  padding:5px 18px;font-weight:700;min-height:40px}
-footer{color:var(--muted);font-size:13.5px;margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
-.check{list-style:none;padding:0;margin:8px 0}
-.check li{padding:7px 0 7px 30px;position:relative;border-bottom:1px dashed var(--line)}
+.reveal{background:none;border:1.5px solid var(--primary);color:var(--primary-deep);
+  border-radius:999px;padding:6px 20px;font-weight:700;min-height:42px;
+  transition:background .2s ease,color .2s ease}
+.reveal:hover{background:var(--primary);color:#fff}
+footer{color:var(--muted);font-size:13.5px;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
+.check{list-style:none;padding:0;margin:10px 0}
+.check li{padding:9px 0 9px 34px;position:relative;border-bottom:1px dashed var(--line)}
 .check li:last-child{border-bottom:none}
-.check li::before{content:"▢";position:absolute;left:2px;color:var(--teal);font-size:17px}
+.check li::before{content:"";position:absolute;left:2px;top:13px;width:17px;height:17px;
+  border:2px solid var(--secondary);border-radius:6px}
+/* 防手机端横向溢出：网格子项允许收缩，长内容断行 */
+.step>div,.metric,.readout div,.card,.grid2>*{min-width:0}
+th,td{overflow-wrap:anywhere}
+.codebox,.databar,svg.chart{max-width:100%}
 </style>
 </head>
 <body>
 <div class="wrap">
 
 <header class="hero">
-  <span class="tag">研究生入门教学 · 第一阶段实训</span>
-  <h1>扶梯摔倒检测：从零训练一个分类模型</h1>
+  <span class="tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5"/></svg>研究生入门教学 · 第一阶段实训</span>
+  <h1>扶梯摔倒检测：<br>从零训练一个<span class="grad">分类模型</span></h1>
   <p>目标是识别扶梯上行人是否摔倒。第一阶段先不碰扶梯数据，用公开摔倒图片训一个基础分类模型，把「数据 → 训练 → 验证 → 预测」的全流程跑通；之后再用扶梯场景数据微调。这一页就是那次真实训练的完整复盘，数值全部来自实际日志，你可以照着一步步复现。</p>
-  <div class="route"><b>公开数据</b><span>→</span><b>YOLO11n-cls 训练</b><span>→</span><b>验证 95.67%</b><span>→</span><b>扶梯数据微调（下一步）</b></div>
+  <div class="route"><b>公开数据</b><span class="arr">→</span><b>YOLO11n-cls 训练</b><span class="arr">→</span><b class="hot">验证 95.67%</b><span class="arr">→</span><b>扶梯数据微调（下一步）</b></div>
 </header>
 
 <nav class="nav" aria-label="本页导航">
@@ -150,8 +215,8 @@ footer{color:var(--muted);font-size:13.5px;margin-top:44px;border-top:1px solid 
   <div class="metrics">
     <div class="metric"><div class="v">4,002</div><div class="k">训练图片</div><div class="d">fall 1,274 张 / normal 2,728 张，来自公开数据集</div></div>
     <div class="metric"><div class="v">95.67%</div><div class="k">验证集 Top-1 准确率</div><div class="d">第 13 轮达到峰值，601 张验证图里约对 575 张</div></div>
-    <div class="metric"><div class="v amber">17.6 分钟</div><div class="k">训练耗时</div><div class="d">Colab 免费 T4，显存只用了 0.918 GiB</div></div>
-    <div class="metric"><div class="v amber">3.1 MB</div><div class="k">模型文件</div><div class="d">单张推理 0.3–1.1 ms，足够实时跑视频帧</div></div>
+    <div class="metric"><div class="v cyan">17.6 分钟</div><div class="k">训练耗时</div><div class="d">Colab 免费 T4，显存只用了 0.918 GiB</div></div>
+    <div class="metric"><div class="v cyan">3.1 MB</div><div class="k">模型文件</div><div class="d">单张推理 0.3–1.1 ms，足够实时跑视频帧</div></div>
   </div>
   <div class="card">
     <h3>怎么用这一页上课 / 自学</h3>
@@ -164,19 +229,20 @@ footer{color:var(--muted);font-size:13.5px;margin-top:44px;border-top:1px solid 
 <section id="steps">
   <h2><span class="no">§2</span>八步全流程：从选题到部署</h2>
   <p class="lede">每一步都有「这一步要解决什么」和可直接复制的代码。代码右上角点「复制」即可。</p>
+  <div class="steps">
 
   <article class="step" id="s1">
     <div class="num">1</div>
     <div>
       <h3>选题与任务定义：先把问题说清楚</h3>
-      <div class="goal">🎯 这一步解决：模型到底要回答什么问题？</div>
+      <div class="goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>这一步解决：模型到底要回答什么问题？</span></div>
       <p>扶梯摔倒识别可以拆成两种任务：<b>分类</b>（整张图回答「有人摔倒吗」，输出 fall / normal）和<b>检测</b>（还要框出摔倒的人在哪）。第一阶段选分类，原因很实际：公开数据大多只有类别标签、没有框标注，分类模型小、训练快，能先验证整条流水线通不通。</p>
       <ul>
         <li><b>输入</b>：一张图片（将来是扶梯监控视频的某一帧）</li>
         <li><b>输出</b>：fall 或 normal，外加一个 0–1 的置信度</li>
         <li><b>路线</b>：先用通用摔倒数据训基础模型 → 再用扶梯数据微调，让它适应扶梯的角度、光线和遮挡</li>
       </ul>
-      <div class="warn">⚠️ 先说清边界：这一阶段的模型学的是「通用场景的摔倒」，还不是扶梯专用。95.67% 是在公开数据验证集上的成绩，不能直接当扶梯现场的成绩。</div>
+      <div class="warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>先说清边界：这一阶段的模型学的是「通用场景的摔倒」，还不是扶梯专用。95.67% 是在公开数据验证集上的成绩，不能直接当扶梯现场的成绩。</span></div>
     </div>
   </article>
 
@@ -184,7 +250,7 @@ footer{color:var(--muted);font-size:13.5px;margin-top:44px;border-top:1px solid 
     <div class="num">2</div>
     <div>
       <h3>数据获取：站在公开数据集的肩膀上</h3>
-      <div class="goal">🎯 这一步解决：没有扶梯数据时，训练图片从哪来？</div>
+      <div class="goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>这一步解决：没有扶梯数据时，训练图片从哪来？</span></div>
       <p>使用 Hugging Face 上的公开数据集 <code>neljhoel/Datachallenge_CM4606</code>（CC-BY-4.0 许可，使用时需署名），共 <b>4,002 张</b>：</p>
       <div class="databar" role="img" aria-label="数据构成：fall 1274 张占 31.8%，normal 2728 张占 68.2%">
         <div class="fall" style="width:31.8%">fall 1,274</div>
@@ -207,7 +273,7 @@ print("数据下载到:", path)</pre></div>
     <div class="num">3</div>
     <div>
       <h3>打标签：让每张图知道自己属于哪一类</h3>
-      <div class="goal">🎯 这一步解决：4,002 张图，怎样自动分出 fall / normal？</div>
+      <div class="goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>这一步解决：4,002 张图，怎样自动分出 fall / normal？</span></div>
       <p>这个数据集的目录路径里带有类别关键词，所以不用人工逐张标注：扫描文件路径，含摔倒相关关键词的归为 <code>fall</code>，其余归为 <code>normal</code>。这是初学阶段很常见的「弱标签」做法——快，但要抽查验证关键词规则有没有分错。</p>
       <div class="codebox"><span class="lang">PYTHON · 路径关键词打标签（示意）</span><button class="copybtn" type="button">复制</button>
 <pre>from pathlib import Path
@@ -228,7 +294,7 @@ print("fall:", labels.count("fall"), "normal:", labels.count("normal"))
     <div class="num">4</div>
     <div>
       <h3>划分训练集与验证集：留一份「没见过的考卷」</h3>
-      <div class="goal">🎯 这一步解决：怎么知道模型是真学会了，还是把答案背下来了？</div>
+      <div class="goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>这一步解决：怎么知道模型是真学会了，还是把答案背下来了？</span></div>
       <p>按 <b>85% / 15%</b> 划分：训练集 <b>3,401 张</b>用来学习，验证集 <b>601 张</b>模型训练时从未见过，专门用来考试。随机种子固定为 <b>42</b>，保证每次划分结果一样、实验可复现；同时按类别比例分层抽样，避免验证集里 fall 太少。</p>
       <div class="codebox"><span class="lang">PYTHON · 划分数据集</span><button class="copybtn" type="button">复制</button>
 <pre>from sklearn.model_selection import train_test_split
@@ -255,7 +321,7 @@ print(len(train), len(val))      # 3401 601</pre></div>
     <div class="num">5</div>
     <div>
       <h3>环境与训练：在免费 GPU 上跑 15 轮</h3>
-      <div class="goal">🎯 这一步解决：没有显卡的电脑，怎样训神经网络？</div>
+      <div class="goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>这一步解决：没有显卡的电脑，怎样训神经网络？</span></div>
       <p>用 Google Colab 的免费 <b>Tesla T4（14 GiB 显存）</b>，通过 <code>google-colab-cli</code> 在本地终端远程申请机器、执行脚本、训完释放，全程不用打开网页点来点去。</p>
       <div class="codebox"><span class="lang">终端 · Colab 远程三步（参数以 colab --help 为准）</span><button class="copybtn" type="button">复制</button>
 <pre>colab new          # 1. 申请一台带 T4 GPU 的机器
@@ -287,9 +353,9 @@ model.train(
     <div class="num">6</div>
     <div>
       <h3>验证：逐轮看准确率怎样爬升</h3>
-      <div class="goal">🎯 这一步解决：训练过程健康吗？第几轮最好？</div>
+      <div class="goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>这一步解决：训练过程健康吗？第几轮最好？</span></div>
       <p>每一轮（epoch）结束，模型都要在 601 张验证图上考一次试。最终成绩：<b>Top-1 准确率 0.9567</b>（峰值出现在第 13 轮），fitness 0.9784。下面 §3 可以逐轮回放这条曲线——注意它不是一路向上的，前期有明显波动。</p>
-      <div class="warn">⚠️ 一个容易误读的指标：Top-5 准确率是 1.0，但二分类只有 2 个类别，「前 5 名里有正确答案」必然成立，这个数没有参考价值。看二分类只看 Top-1 就够了。</div>
+      <div class="warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>一个容易误读的指标：Top-5 准确率是 1.0，但二分类只有 2 个类别，「前 5 名里有正确答案」必然成立，这个数没有参考价值。看二分类只看 Top-1 就够了。</span></div>
     </div>
   </article>
 
@@ -297,7 +363,7 @@ model.train(
     <div class="num">7</div>
     <div>
       <h3>预测：拿没见过的图试一试</h3>
-      <div class="goal">🎯 这一步解决：训好的模型实际用起来什么样？</div>
+      <div class="goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>这一步解决：训好的模型实际用起来什么样？</span></div>
       <div class="codebox"><span class="lang">PYTHON · predict.py 预测</span><button class="copybtn" type="button">复制</button>
 <pre>from ultralytics import YOLO
 
@@ -323,10 +389,12 @@ print(r.names[r.probs.top1], float(r.probs.top1conf))
     <div class="num">8</div>
     <div>
       <h3>部署与分享：让全班都能打开看</h3>
-      <div class="goal">🎯 这一步解决：成果怎样变成一个链接，发给任何人？</div>
+      <div class="goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>这一步解决：成果怎样变成一个链接，发给任何人？</span></div>
       <p>两条线：<b>教学页</b>（就是你正在看的这一页）放上 GitHub Pages，得到一个公开链接；<b>代码与模型</b>放进同一个 GitHub 仓库，学生克隆下来就能复现。具体操作见 §6。</p>
     </div>
   </article>
+
+  </div>
 </section>
 
 <section id="curve">
@@ -335,7 +403,7 @@ print(r.names[r.probs.top1], float(r.probs.top1conf))
   <div class="card">
     <svg class="chart" id="chart" viewBox="0 0 720 340" role="img" aria-label="逐轮验证集准确率折线图，峰值第13轮 95.7%"></svg>
     <div class="chart-ctl">
-      <button class="playbtn" id="playBtn" type="button">▶ 播放</button>
+      <button class="playbtn" id="playBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span id="playLabel">播放</span></button>
       <input type="range" id="epochSlider" min="1" max="15" step="1" value="13" aria-label="选择轮次">
     </div>
     <div class="readout">
@@ -413,15 +481,15 @@ git commit -m "扶梯摔倒检测第一阶段: 训练全过程教学页"
 git branch -M main
 git remote add origin https://github.com/你的用户名/fall-detection-tutorial.git
 git push -u origin main</pre></div>
-    <h3 style="margin-top:22px">第二步：开启 GitHub Pages</h3>
+    <h3 style="margin-top:26px">第二步：开启 GitHub Pages</h3>
     <ul>
       <li>打开仓库 <b>Settings → Pages</b></li>
       <li>Source 选 <b>Deploy from a branch</b>，分支选 <b>main</b>，目录选 <b>/ (root)</b>，点 Save</li>
       <li>等 1–2 分钟，页面顶部会出现链接：<code>https://你的用户名.github.io/fall-detection-tutorial/</code></li>
       <li>把链接发到班级群，手机电脑都能打开；以后改了 <code>index.html</code> 重新 push，链接内容自动更新</li>
     </ul>
-    <div class="warn">⚠️ 两个注意：① 数据集是 CC-BY-4.0，README 里要署名原数据集 <code>neljhoel/Datachallenge_CM4606</code>；② 不要把 4,002 张原图塞进仓库（体积大且没必要），在 README 写清下载方式即可。模型权重只有 3.1 MB，可以放仓库方便学生直接预测。</div>
-    <h3 style="margin-top:22px">学生复现清单</h3>
+    <div class="warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>两个注意：① 数据集是 CC-BY-4.0，README 里要署名原数据集 <code>neljhoel/Datachallenge_CM4606</code>；② 不要把 4,002 张原图塞进仓库（体积大且没必要），在 README 写清下载方式即可。模型权重只有 3.1 MB，可以放仓库方便学生直接预测。</span></div>
+    <h3 style="margin-top:26px">学生复现清单</h3>
     <ul class="check">
       <li>打开教学链接，通读 §2 八步</li>
       <li>在 Colab 新建笔记本，复制第 2 步代码下载数据</li>
@@ -437,7 +505,7 @@ git push -u origin main</pre></div>
   <div class="grid2">
     <div class="card" style="margin:0">
       <h3>当前局限（讲课时要诚实说清）</h3>
-      <ul style="margin:8px 0;padding-left:20px">
+      <ul style="margin:8px 0;padding-left:22px">
         <li><b>非扶梯专用</b>：通用摔倒场景训练，扶梯机位角度、扶手遮挡都没见过</li>
         <li><b>类别不平衡</b>：fall 只占 31.8%，摔倒图置信度（0.956）明显低于正常图</li>
         <li><b>只看单帧</b>：一张图判断，弯腰、蹲下等动作容易误判</li>
@@ -446,7 +514,7 @@ git push -u origin main</pre></div>
     </div>
     <div class="card" style="margin:0">
       <h3>下一步计划</h3>
-      <ul style="margin:8px 0;padding-left:20px">
+      <ul style="margin:8px 0;padding-left:22px">
         <li><b>扶梯数据微调</b>：采集扶梯场景图片，在当前权重上继续训练</li>
         <li><b>视频时序判断</b>：连续多帧都判 fall 才报警，压低单帧误报</li>
         <li><b>导出 ONNX</b>：脱离 PyTorch，部署到边缘设备或浏览器端演示</li>
@@ -458,7 +526,7 @@ git push -u origin main</pre></div>
     <h3>实验档案卡（写报告时直接引用）</h3>
     <table>
       <tbody>
-        <tr><th style="width:34%">任务</th><td>扶梯行人摔倒识别 · 第一阶段基础分类模型</td></tr>
+        <tr><th style="width:30%">任务</th><td>扶梯行人摔倒识别 · 第一阶段基础分类模型</td></tr>
         <tr><th>数据</th><td>Hugging Face <code>neljhoel/Datachallenge_CM4606</code>（CC-BY-4.0），4,002 张（fall 1,274 / normal 2,728），路径关键词打标签，种子 42，85/15 划分（训练 3,401 / 验证 601）</td></tr>
         <tr><th>模型</th><td>YOLO11n-cls，1,528,586 参数，3.2 GFLOPs，权重 3.1 MB</td></tr>
         <tr><th>训练配置</th><td>imgsz 224，batch 64，epochs 15，耗时 17.6 分钟，显存 0.918 GiB</td></tr>
@@ -484,7 +552,7 @@ var STAGE=[
  {to:15,text:"第 14–15 轮 · 轻微回落：95.2% → 94.8%，过拟合苗头出现。继续训未必更好，这正是要保存最佳轮次权重的原因。"}
 ];
 var svg=document.getElementById('chart');
-var W=720,H=340,PL=56,PR=20,PT=26,PB=42;
+var W=720,H=340,PL=56,PR=20,PT=30,PB=42;
 var YMIN=0.895,YMAX=0.965;
 function X(i){return PL+(W-PL-PR)*i/14;}
 function Y(v){return PT+(H-PT-PB)*(1-(v-YMIN)/(YMAX-YMIN));}
@@ -492,28 +560,46 @@ var NS='http://www.w3.org/2000/svg';
 function el(name,attrs,text){var e=document.createElementNS(NS,name);
   for(var k in attrs)e.setAttribute(k,attrs[k]);
   if(text)e.textContent=text; svg.appendChild(e); return e;}
-// gridlines + y labels
+var defs=el('defs',{});
+function grad(id,x2,y2,stops){
+  var g=document.createElementNS(NS,'linearGradient');
+  g.setAttribute('id',id);g.setAttribute('x1','0');g.setAttribute('y1','0');
+  g.setAttribute('x2',x2);g.setAttribute('y2',y2);
+  stops.forEach(function(s){var st=document.createElementNS(NS,'stop');
+    st.setAttribute('offset',s[0]);st.setAttribute('stop-color',s[1]);
+    if(s[2]!==undefined)st.setAttribute('stop-opacity',s[2]);
+    g.appendChild(st);});
+  defs.appendChild(g);
+}
+grad('lineGrad','1','0',[['0','#7C3AED'],['1','#0891B2']]);
+grad('areaGrad','0','1',[['0','#7C3AED',.28],['1','#0891B2',.02]]);
 [0.90,0.92,0.94,0.96].forEach(function(v){
-  el('line',{x1:PL,x2:W-PR,y1:Y(v),y2:Y(v),stroke:'currentColor','stroke-opacity':.14});
-  el('text',{x:PL-8,y:Y(v)+4,'text-anchor':'end','font-size':12,fill:'currentColor','fill-opacity':.6},(v*100).toFixed(0)+'%');
+  el('line',{x1:PL,x2:W-PR,y1:Y(v),y2:Y(v),stroke:'currentColor','stroke-opacity':.13,'stroke-dasharray':'3 5'});
+  el('text',{x:PL-9,y:Y(v)+4,'text-anchor':'end','font-size':12,fill:'currentColor','fill-opacity':.6},(v*100).toFixed(0)+'%');
 });
-// x labels
 for(var i=0;i<15;i++){
   el('text',{x:X(i),y:H-16,'text-anchor':'middle','font-size':12,fill:'currentColor','fill-opacity':.6},String(i+1));
 }
 el('text',{x:(PL+W-PR)/2,y:H-1,'text-anchor':'middle','font-size':12,fill:'currentColor','fill-opacity':.6},'Epoch（轮次）');
-// area + line
-var pts=ACC.map(function(v,i){return X(i)+','+Y(v);}).join(' ');
-el('polygon',{points:PL+','+Y(YMIN)+' '+pts+' '+X(14)+','+Y(YMIN),fill:'#0b7a78','fill-opacity':.12});
-el('polyline',{points:pts,fill:'none',stroke:'#0b7a78','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'});
+function smoothPath(){
+  var d='M'+X(0)+','+Y(ACC[0]);
+  for(var i=0;i<14;i++){
+    var x0=X(Math.max(0,i-1)),y0=Y(ACC[Math.max(0,i-1)]);
+    var x1=X(i),y1=Y(ACC[i]),x2=X(i+1),y2=Y(ACC[i+1]);
+    var x3=X(Math.min(14,i+2)),y3=Y(ACC[Math.min(14,i+2)]);
+    d+=' C'+(x1+(x2-x0)/6)+','+(y1+(y2-y0)/6)+' '+(x2-(x3-x1)/6)+','+(y2-(y3-y1)/6)+' '+x2+','+y2;
+  }
+  return d;
+}
+var lineD=smoothPath();
+el('path',{d:lineD+' L'+X(14)+','+Y(YMIN)+' L'+X(0)+','+Y(YMIN)+' Z',fill:'url(#areaGrad)'});
+el('path',{d:lineD,fill:'none',stroke:'url(#lineGrad)','stroke-width':3.5,'stroke-linecap':'round'});
 ACC.forEach(function(v,i){
-  el('circle',{cx:X(i),cy:Y(v),r:4,fill:'#fff',stroke:'#0b7a78','stroke-width':2.5});
+  el('circle',{cx:X(i),cy:Y(v),r:4,fill:'#fff',stroke:i<7?'#7C3AED':'#0891B2','stroke-width':2.5});
 });
-// peak label
-el('text',{x:X(12),y:Y(ACC[12])-14,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#e07a1f'},'峰值 95.7%');
-// highlight marker (moved by slider)
-var halo=el('circle',{r:13,fill:'#e07a1f','fill-opacity':.25});
-var dot=el('circle',{r:7,fill:'#e07a1f',stroke:'#fff','stroke-width':2.5});
+el('text',{x:X(12),y:Y(ACC[12])-16,'text-anchor':'middle','font-size':13.5,'font-weight':700,fill:'#B45309'},'峰值 95.7%');
+var halo=el('circle',{r:14,fill:'#F59E0B','fill-opacity':.25});
+var dot=el('circle',{r:7.5,fill:'#F59E0B',stroke:'#fff','stroke-width':2.5});
 
 var slider=document.getElementById('epochSlider');
 function render(epoch){
@@ -531,20 +617,18 @@ function render(epoch){
 slider.addEventListener('input',function(){stopPlay();render(+slider.value);});
 render(13);
 
-// play / pause
-var timer=null, playBtn=document.getElementById('playBtn');
-function stopPlay(){if(timer){clearInterval(timer);timer=null;playBtn.textContent='▶ 播放';}}
+var timer=null, playBtn=document.getElementById('playBtn'), playLabel=document.getElementById('playLabel');
+function stopPlay(){if(timer){clearInterval(timer);timer=null;playLabel.textContent='播放';}}
 playBtn.addEventListener('click',function(){
   if(timer){stopPlay();return;}
   var cur=+slider.value; if(cur>=15)cur=0;
-  playBtn.textContent='⏸ 暂停';
+  playLabel.textContent='暂停';
   timer=setInterval(function(){
     cur++; slider.value=cur; render(cur);
     if(cur>=15)stopPlay();
   },750);
 });
 
-// copy buttons
 document.querySelectorAll('.copybtn').forEach(function(btn){
   btn.addEventListener('click',function(){
     var text=btn.parentElement.querySelector('pre').textContent;
@@ -562,7 +646,6 @@ document.querySelectorAll('.copybtn').forEach(function(btn){
   });
 });
 
-// quiz reveal
 document.querySelectorAll('.quiz .reveal').forEach(function(btn){
   btn.addEventListener('click',function(){
     var q=btn.parentElement, open=q.classList.toggle('open');
