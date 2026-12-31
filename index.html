@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>摔倒检测训练全过程教学</title>
+<style>
+:root{
+  --bg:#eef2f5; --card:#ffffff; --ink:#16222e; --muted:#5b6b7a; --line:#d8e1e8;
+  --teal:#0b7a78; --teal-soft:#e0f2f1; --navy:#132a3d; --amber:#e07a1f; --amber-soft:#fdf0e2;
+  --red:#c93b3b; --code-bg:#10222f; --code-ink:#d7e8f2;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d151d; --card:#16222e; --ink:#e8f0f6; --muted:#9db0c0; --line:#2a3c4c;
+    --teal:#2ec4c0; --teal-soft:#12343a; --navy:#0a1a28; --amber:#f09a4a; --amber-soft:#33241a;
+    --code-bg:#08131c; --code-ink:#d7e8f2; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  line-height:1.75;font-size:16px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+button{font:inherit;cursor:pointer;min-height:40px}
+a{color:var(--teal)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+  background:var(--teal-soft);padding:1px 6px;border-radius:5px;word-break:break-all}
+
+/* hero */
+.hero{background:var(--navy);color:#eaf3f9;border-radius:0 0 22px 22px;padding:34px 22px 26px;margin:0 -16px 20px}
+.hero .tag{display:inline-block;background:rgba(46,196,192,.18);color:#7fe3df;border:1px solid rgba(46,196,192,.45);
+  padding:2px 12px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.hero h1{margin:0 0 10px;font-size:clamp(26px,6vw,40px);line-height:1.25;letter-spacing:.01em}
+.hero p{margin:0;color:#b9cddd;max-width:720px}
+.hero .route{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:#dbe9f3}
+.hero .route b{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:3px 12px;border-radius:999px;font-weight:600}
+.hero .route span{color:#7fe3df}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px}
+.nav a{text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  padding:7px 14px;border-radius:999px;font-size:14px;min-height:38px;display:inline-flex;align-items:center}
+.nav a:hover{border-color:var(--teal);color:var(--teal)}
+
+h2{font-size:24px;margin:36px 0 6px;line-height:1.35}
+h2 .no{color:var(--teal);margin-right:8px}
+.lede{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{margin:8px 0}
+.muted{color:var(--muted)} .small{font-size:14px}
+
+/* metric cards */
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+@media(min-width:720px){.metrics{grid-template-columns:repeat(4,1fr)}}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.metric .v{font-size:30px;font-weight:800;line-height:1.15;color:var(--teal)}
+.metric .v.amber{color:var(--amber)}
+.metric .k{font-weight:700;margin-top:2px}
+.metric .d{color:var(--muted);font-size:13px;line-height:1.55}
+
+/* data bar */
+.databar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:12px 0 6px;font-size:13px;font-weight:700;color:#fff}
+.databar .fall{background:var(--red);display:flex;align-items:center;justify-content:center;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden}
+.databar .normal{background:var(--teal);display:flex;align-items:center;justify-content:center;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden}
+
+/* steps */
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin:14px 0}
+.step .num{width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;
+  font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.step h3{margin:4px 0 6px;font-size:19px}
+.step p{margin:7px 0}
+.step ul{margin:8px 0;padding-left:20px}
+.step li{margin:4px 0}
+.goal{background:var(--teal-soft);border-radius:10px;padding:10px 14px;font-size:14.5px;margin:10px 0}
+.warn{background:var(--amber-soft);border-radius:10px;padding:10px 14px;font-size:14.5px;margin:10px 0}
+@media(max-width:560px){.step{grid-template-columns:1fr}.step .num{width:36px;height:36px}}
+
+/* code */
+.codebox{position:relative;margin:12px 0}
+.codebox pre{margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;
+  padding:16px;padding-top:44px;white-space:pre-wrap;word-break:break-word;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.65}
+.copybtn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.12);color:#eaf3f9;
+  border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 14px;font-size:13px;min-height:36px}
+.copybtn:active{background:rgba(255,255,255,.28)}
+.codebox .lang{position:absolute;top:14px;left:16px;color:#7fa6bd;font-size:12px;letter-spacing:.08em}
+
+/* chart */
+.chart-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0 4px}
+.playbtn{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:8px 22px;font-weight:700;min-height:44px}
+input[type=range]{flex:1 1 180px;min-height:44px;accent-color:var(--teal)}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.readout div{background:var(--teal-soft);border-radius:12px;padding:10px 12px;text-align:center}
+.readout .rv{font-size:clamp(17px,5vw,22px);font-weight:800;line-height:1.2;white-space:nowrap}
+.readout .rk{font-size:12.5px;color:var(--muted)}
+svg.chart{width:100%;height:auto;display:block}
+.stage-note{background:var(--amber-soft);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14.5px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.fall{background:#fbe4e4;color:#a12b2b}
+.pill.normal{background:var(--teal-soft);color:var(--teal)}
+@media(prefers-color-scheme:dark){.pill.fall{background:#3a1d1d;color:#ff9d9d}}
+
+/* concepts + quiz */
+.grid2{display:grid;gap:12px}
+@media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+details.concept{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px}
+details.concept summary{cursor:pointer;font-weight:700;font-size:16.5px;padding:12px 0;min-height:44px}
+details.concept p{margin:0 0 14px;color:var(--muted)}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.quiz p{margin:4px 0 10px;font-weight:600}
+.quiz .ans{display:none;color:var(--muted);margin:10px 0 2px;font-weight:400}
+.quiz.open .ans{display:block}
+.reveal{background:none;border:1.5px solid var(--teal);color:var(--teal);border-radius:999px;
+  padding:5px 18px;font-weight:700;min-height:40px}
+footer{color:var(--muted);font-size:13.5px;margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
+.check{list-style:none;padding:0;margin:8px 0}
+.check li{padding:7px 0 7px 30px;position:relative;border-bottom:1px dashed var(--line)}
+.check li:last-child{border-bottom:none}
+.check li::before{content:"▢";position:absolute;left:2px;color:var(--teal);font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="tag">研究生入门教学 · 第一阶段实训</span>
+  <h1>扶梯摔倒检测：从零训练一个分类模型</h1>
+  <p>目标是识别扶梯上行人是否摔倒。第一阶段先不碰扶梯数据，用公开摔倒图片训一个基础分类模型，把「数据 → 训练 → 验证 → 预测」的全流程跑通；之后再用扶梯场景数据微调。这一页就是那次真实训练的完整复盘，数值全部来自实际日志，你可以照着一步步复现。</p>
+  <div class="route"><b>公开数据</b><span>→</span><b>YOLO11n-cls 训练</b><span>→</span><b>验证 95.67%</b><span>→</span><b>扶梯数据微调（下一步）</b></div>
+</header>
+
+<nav class="nav" aria-label="本页导航">
+  <a href="#overview">总览</a><a href="#steps">八步流程</a><a href="#curve">训练曲线</a>
+  <a href="#concepts">概念小课堂</a><a href="#quiz">思考题</a><a href="#github">部署到 GitHub</a><a href="#next">局限与下一步</a>
+</nav>
+
+<section id="overview">
+  <h2><span class="no">§1</span>先看结果：这次训练做到了什么</h2>
+  <p class="lede">在 Google Colab 免费 Tesla T4 上，用 4002 张公开图片训练 YOLO11n 分类模型 15 轮，验证集准确率 95.67%。先记住这四个数，后面每一步都是在解释它们从哪来。</p>
+  <div class="metrics">
+    <div class="metric"><div class="v">4,002</div><div class="k">训练图片</div><div class="d">fall 1,274 张 / normal 2,728 张，来自公开数据集</div></div>
+    <div class="metric"><div class="v">95.67%</div><div class="k">验证集 Top-1 准确率</div><div class="d">第 13 轮达到峰值，601 张验证图里约对 575 张</div></div>
+    <div class="metric"><div class="v amber">17.6 分钟</div><div class="k">训练耗时</div><div class="d">Colab 免费 T4，显存只用了 0.918 GiB</div></div>
+    <div class="metric"><div class="v amber">3.1 MB</div><div class="k">模型文件</div><div class="d">单张推理 0.3–1.1 ms，足够实时跑视频帧</div></div>
+  </div>
+  <div class="card">
+    <h3>怎么用这一页上课 / 自学</h3>
+    <p><b>老师</b>：按 §2 八步顺序讲，每步先讲「为什么」，再让学生复制代码到 Colab 跑；讲到第 6 步时用 §3 的曲线播放器逐轮提问。</p>
+    <p><b>学生</b>：先通读一遍，再自己在 Colab 复现；复现时故意改一个参数（轮数、batch、随机种子），记录准确率怎么变，这就是你的实验报告素材。</p>
+    <p class="muted small">本页是单文件网页（无外部依赖），可以直接放上 GitHub Pages 分享给全班，方法在 §6。</p>
+  </div>
+</section>
+
+<section id="steps">
+  <h2><span class="no">§2</span>八步全流程：从选题到部署</h2>
+  <p class="lede">每一步都有「这一步要解决什么」和可直接复制的代码。代码右上角点「复制」即可。</p>
+
+  <article class="step" id="s1">
+    <div class="num">1</div>
+    <div>
+      <h3>选题与任务定义：先把问题说清楚</h3>
+      <div class="goal">🎯 这一步解决：模型到底要回答什么问题？</div>
+      <p>扶梯摔倒识别可以拆成两种任务：<b>分类</b>（整张图回答「有人摔倒吗」，输出 fall / normal）和<b>检测</b>（还要框出摔倒的人在哪）。第一阶段选分类，原因很实际：公开数据大多只有类别标签、没有框标注，分类模型小、训练快，能先验证整条流水线通不通。</p>
+      <ul>
+        <li><b>输入</b>：一张图片（将来是扶梯监控视频的某一帧）</li>
+        <li><b>输出</b>：fall 或 normal，外加一个 0–1 的置信度</li>
+        <li><b>路线</b>：先用通用摔倒数据训基础模型 → 再用扶梯数据微调，让它适应扶梯的角度、光线和遮挡</li>
+      </ul>
+      <div class="warn">⚠️ 先说清边界：这一阶段的模型学的是「通用场景的摔倒」，还不是扶梯专用。95.67% 是在公开数据验证集上的成绩，不能直接当扶梯现场的成绩。</div>
+    </div>
+  </article>
+
+  <article class="step" id="s2">
+    <div class="num">2</div>
+    <div>
+      <h3>数据获取：站在公开数据集的肩膀上</h3>
+      <div class="goal">🎯 这一步解决：没有扶梯数据时，训练图片从哪来？</div>
+      <p>使用 Hugging Face 上的公开数据集 <code>neljhoel/Datachallenge_CM4606</code>（CC-BY-4.0 许可，使用时需署名），共 <b>4,002 张</b>：</p>
+      <div class="databar" role="img" aria-label="数据构成：fall 1274 张占 31.8%，normal 2728 张占 68.2%">
+        <div class="fall" style="width:31.8%">fall 1,274</div>
+        <div class="normal" style="width:68.2%">normal 2,728（68.2%）</div>
+      </div>
+      <p class="small muted">注意类别不平衡：normal 是 fall 的 2.1 倍。模型可能偷懒偏向猜 normal，后面验证时要留意这一点（思考题 2）。</p>
+      <div class="codebox"><span class="lang">PYTHON · 下载数据集</span><button class="copybtn" type="button">复制</button>
+<pre># pip install huggingface_hub
+from huggingface_hub import snapshot_download
+
+path = snapshot_download(
+    repo_id="neljhoel/Datachallenge_CM4606",
+    repo_type="dataset",
+)
+print("数据下载到:", path)</pre></div>
+    </div>
+  </article>
+
+  <article class="step" id="s3">
+    <div class="num">3</div>
+    <div>
+      <h3>打标签：让每张图知道自己属于哪一类</h3>
+      <div class="goal">🎯 这一步解决：4,002 张图，怎样自动分出 fall / normal？</div>
+      <p>这个数据集的目录路径里带有类别关键词，所以不用人工逐张标注：扫描文件路径，含摔倒相关关键词的归为 <code>fall</code>，其余归为 <code>normal</code>。这是初学阶段很常见的「弱标签」做法——快，但要抽查验证关键词规则有没有分错。</p>
+      <div class="codebox"><span class="lang">PYTHON · 路径关键词打标签（示意）</span><button class="copybtn" type="button">复制</button>
+<pre>from pathlib import Path
+
+def label_of(p: Path) -> str:
+    s = str(p).lower()
+    return "fall" if "fall" in s else "normal"   # 按路径关键词判断
+
+images = list(Path("dataset").rglob("*.jpg"))
+labels = [label_of(p) for p in images]
+print("fall:", labels.count("fall"), "normal:", labels.count("normal"))
+# 预期输出与本次训练一致: fall 1274, normal 2728</pre></div>
+      <p class="small muted">教学提醒：关键词规则要先抽查几十张图核对，再全量跑。标签错了，后面训练再久也是在学错的东西。</p>
+    </div>
+  </article>
+
+  <article class="step" id="s4">
+    <div class="num">4</div>
+    <div>
+      <h3>划分训练集与验证集：留一份「没见过的考卷」</h3>
+      <div class="goal">🎯 这一步解决：怎么知道模型是真学会了，还是把答案背下来了？</div>
+      <p>按 <b>85% / 15%</b> 划分：训练集 <b>3,401 张</b>用来学习，验证集 <b>601 张</b>模型训练时从未见过，专门用来考试。随机种子固定为 <b>42</b>，保证每次划分结果一样、实验可复现；同时按类别比例分层抽样，避免验证集里 fall 太少。</p>
+      <div class="codebox"><span class="lang">PYTHON · 划分数据集</span><button class="copybtn" type="button">复制</button>
+<pre>from sklearn.model_selection import train_test_split
+
+train, val = train_test_split(
+    images, test_size=0.15,      # 15% 做验证集
+    random_state=42,             # 固定种子, 结果可复现
+    stratify=labels,             # 保持两类比例一致
+)
+print(len(train), len(val))      # 3401 601</pre></div>
+      <p>整理成 Ultralytics 需要的目录结构（文件夹名就是类别名）：</p>
+      <div class="codebox"><span class="lang">目录结构</span><button class="copybtn" type="button">复制</button>
+<pre>dataset/
+├── train/
+│   ├── fall/      # 训练用摔倒图
+│   └── normal/    # 训练用正常图
+└── val/
+    ├── fall/      # 验证用摔倒图
+    └── normal/    # 验证用正常图</pre></div>
+    </div>
+  </article>
+
+  <article class="step" id="s5">
+    <div class="num">5</div>
+    <div>
+      <h3>环境与训练：在免费 GPU 上跑 15 轮</h3>
+      <div class="goal">🎯 这一步解决：没有显卡的电脑，怎样训神经网络？</div>
+      <p>用 Google Colab 的免费 <b>Tesla T4（14 GiB 显存）</b>，通过 <code>google-colab-cli</code> 在本地终端远程申请机器、执行脚本、训完释放，全程不用打开网页点来点去。</p>
+      <div class="codebox"><span class="lang">终端 · Colab 远程三步（参数以 colab --help 为准）</span><button class="copybtn" type="button">复制</button>
+<pre>colab new          # 1. 申请一台带 T4 GPU 的机器
+colab exec train.py  # 2. 把训练脚本发到远端执行, 日志实时回传
+colab stop         # 3. 训完立刻释放, 省免费额度</pre></div>
+      <p>本次环境版本（复现时对齐这些版本，少踩坑）：Python 3.13.18 · PyTorch 2.14.1+cu130 · Ultralytics 8.4.268。</p>
+      <p>模型选 <b>YOLO11n-cls</b>（n = nano，最小号）：152.9 万参数、3.2 GFLOPs，轻到能在普通设备上实时跑。训练脚本核心只有三行：</p>
+      <div class="codebox"><span class="lang">PYTHON · train.py 训练</span><button class="copybtn" type="button">复制</button>
+<pre># pip install ultralytics
+from ultralytics import YOLO
+
+model = YOLO("yolo11n-cls.pt")   # 加载预训练权重, 站在巨人肩膀上
+model.train(
+    data="dataset",   # 上一步整理好的目录
+    imgsz=224,        # 图片统一缩放到 224×224
+    batch=64,         # 每批喂 64 张图
+    epochs=15,        # 全部数据过 15 遍
+    seed=42,
+)</pre></div>
+      <ul>
+        <li><b>耗时</b>：17.6 分钟（15 轮）</li>
+        <li><b>显存</b>：只用了 0.918 GiB —— 小模型的好处，免费 GPU 绰绰有余</li>
+        <li><b>产出</b>：<code>best.pt</code> 权重文件，仅 3.1 MB</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="step" id="s6">
+    <div class="num">6</div>
+    <div>
+      <h3>验证：逐轮看准确率怎样爬升</h3>
+      <div class="goal">🎯 这一步解决：训练过程健康吗？第几轮最好？</div>
+      <p>每一轮（epoch）结束，模型都要在 601 张验证图上考一次试。最终成绩：<b>Top-1 准确率 0.9567</b>（峰值出现在第 13 轮），fitness 0.9784。下面 §3 可以逐轮回放这条曲线——注意它不是一路向上的，前期有明显波动。</p>
+      <div class="warn">⚠️ 一个容易误读的指标：Top-5 准确率是 1.0，但二分类只有 2 个类别，「前 5 名里有正确答案」必然成立，这个数没有参考价值。看二分类只看 Top-1 就够了。</div>
+    </div>
+  </article>
+
+  <article class="step" id="s7">
+    <div class="num">7</div>
+    <div>
+      <h3>预测：拿没见过的图试一试</h3>
+      <div class="goal">🎯 这一步解决：训好的模型实际用起来什么样？</div>
+      <div class="codebox"><span class="lang">PYTHON · predict.py 预测</span><button class="copybtn" type="button">复制</button>
+<pre>from ultralytics import YOLO
+
+model = YOLO("best.pt")              # 加载训好的权重
+results = model.predict("test.jpg")  # 换成任意一张待测图片
+
+r = results[0]
+print(r.names[r.probs.top1], float(r.probs.top1conf))
+# 输出示例: fall 0.956</pre></div>
+      <p>本次抽了 6 张样本图测试，全部判断正确，单张推理 0.3–1.1 ms：</p>
+      <table>
+        <thead><tr><th>样本</th><th>模型判断</th><th>置信度</th><th>读法</th></tr></thead>
+        <tbody>
+          <tr><td>正常图 ×5</td><td><span class="pill normal">normal</span></td><td>0.981 / 0.994 / 0.995 / 1.0 / 1.0</td><td>非常确定</td></tr>
+          <tr><td>摔倒图 ×1</td><td><span class="pill fall">fall</span></td><td>0.956</td><td>确定，但没正常图那么满</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">摔倒图置信度略低，和 fall 样本较少（只占 31.8%）有关。6 张全对是好兆头，但样本太小，不能代替验证集的 95.67%。</p>
+    </div>
+  </article>
+
+  <article class="step" id="s8">
+    <div class="num">8</div>
+    <div>
+      <h3>部署与分享：让全班都能打开看</h3>
+      <div class="goal">🎯 这一步解决：成果怎样变成一个链接，发给任何人？</div>
+      <p>两条线：<b>教学页</b>（就是你正在看的这一页）放上 GitHub Pages，得到一个公开链接；<b>代码与模型</b>放进同一个 GitHub 仓库，学生克隆下来就能复现。具体操作见 §6。</p>
+    </div>
+  </article>
+</section>
+
+<section id="curve">
+  <h2><span class="no">§3</span>交互回放：15 轮训练曲线</h2>
+  <p class="lede">拖动滑杆或点播放，逐轮看验证集 Top-1 准确率。数据为真实日志（保留三位小数），峰值在第 13 轮。</p>
+  <div class="card">
+    <svg class="chart" id="chart" viewBox="0 0 720 340" role="img" aria-label="逐轮验证集准确率折线图，峰值第13轮 95.7%"></svg>
+    <div class="chart-ctl">
+      <button class="playbtn" id="playBtn" type="button">▶ 播放</button>
+      <input type="range" id="epochSlider" min="1" max="15" step="1" value="13" aria-label="选择轮次">
+    </div>
+    <div class="readout">
+      <div><div class="rv" id="roEpoch">第 13 轮</div><div class="rk">Epoch（共 15 轮）</div></div>
+      <div><div class="rv" id="roAcc">95.7%</div><div class="rk">验证集 Top-1 准确率</div></div>
+      <div><div class="rv" id="roDiff">+0.5%</div><div class="rk">比上一轮</div></div>
+    </div>
+    <div class="stage-note" id="stageNote"></div>
+    <p class="small muted">读图要点：第 2 轮掉到 90.5% 不是训练失败，而是小数据 + 较大学习率下的正常波动；第 9 轮后稳定爬升；第 14–15 轮轻微回落，提示再训下去可能开始过拟合，所以取第 13 轮的权重为 best。</p>
+  </div>
+</section>
+
+<section id="concepts">
+  <h2><span class="no">§4</span>概念小课堂</h2>
+  <p class="lede">点开每个概念，用大白话讲清。讲课时可以在对应步骤处停下来展开。</p>
+  <div class="grid2">
+    <details class="concept"><summary>什么是「分类」？</summary>
+      <p>给整张图贴一个标签。本任务只有两个标签：fall（有人摔倒）和 normal（正常）。它回答「有没有」，不回答「在哪」——回答「在哪」的是检测任务，需要框标注数据，是后续可扩展的方向。</p></details>
+    <details class="concept"><summary>什么是「验证集」？</summary>
+      <p>从数据里留出、训练时不给模型看的一部分，像期末考试的密封卷。如果只看训练集成绩，模型可能靠背答案拿高分；验证集成绩才反映它面对新图片的真实水平。本次验证集 601 张，占 15%。</p></details>
+    <details class="concept"><summary>Top-1 准确率是什么？</summary>
+      <p>模型对每张图给出各类别的概率，取概率最高的那个作为答案（Top-1），答对的比例就是 Top-1 准确率。95.67% 意味着 601 张验证图里约 575 张答对、26 张答错。</p></details>
+    <details class="concept"><summary>什么是「过拟合」？</summary>
+      <p>模型把训练图背得太熟，反而不会处理新图。信号是：训练成绩继续涨、验证成绩开始跌。本次第 14–15 轮验证准确率从 95.7% 回落到 94.8%，就是轻微过拟合的苗头，所以保存第 13 轮的权重。</p></details>
+    <details class="concept"><summary>什么是「微调」？为什么扶梯还要再训？</summary>
+      <p>微调 = 拿已经训好的模型，在新场景数据上再小步训练。本次模型学的是通用摔倒姿态；扶梯场景有固定机位角度、扶手遮挡、人群密度等特点，用扶梯图片微调后，它才真正适应现场。这也是第二阶段的任务。</p></details>
+    <details class="concept"><summary>置信度 0.956 是什么意思？</summary>
+      <p>模型认为这张图是 fall 的概率约为 95.6%。它不是「95.6% 的概率判断正确」的保证，而是模型内部的打分。实际部署时常设一个阈值（如 0.5 或更高）来平衡漏报和误报。</p></details>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2><span class="no">§5</span>思考题（课堂讨论）</h2>
+  <p class="lede">先自己想，再点开参考思路。没有标准答案，讲清理由即可。</p>
+
+  <div class="quiz"><p>1. 第 2 轮准确率从 93.0% 掉到 90.5%，是训练出问题了吗？你会怎么判断？</p>
+    <button class="reveal" type="button">看参考思路</button>
+    <p class="ans">大概率是正常波动：训练初期学习率大、参数变化剧烈，验证成绩上下跳很常见。判断方法是看趋势而非单点——后续几轮逐步回升并超过起点，说明训练健康；若连续多轮持续下跌，才需要怀疑学习率过大或标签有问题。</p></div>
+
+  <div class="quiz"><p>2. normal 有 2,728 张、fall 只有 1,274 张。这种不平衡会带来什么风险？怎样缓解？</p>
+    <button class="reveal" type="button">看参考思路</button>
+    <p class="ans">模型可能偏向猜 normal：即使全部猜 normal，准确率也有 68%，但摔倒全漏了——对安全场景这是最危险的错误。缓解办法：给 fall 类更高权重、过采样 fall、或评估时单独看 fall 的召回率，而不是只看总准确率。</p></div>
+
+  <div class="quiz"><p>3. 为什么 Top-5 准确率 = 1.0 在这个任务里没有意义？</p>
+    <button class="reveal" type="button">看参考思路</button>
+    <p class="ans">Top-5 指「正确答案在模型给出的前 5 个候选里」。二分类只有 2 个候选，前 5 名必然包含正确答案，所以恒为 1.0。Top-5 是给 ImageNet 这类千分类任务用的指标，搬到二分类要先想想它还测的是什么。</p></div>
+
+  <div class="quiz"><p>4. 部署到扶梯现场时，漏报（摔了没发现）和误报（没摔却报警）哪个更可怕？阈值该怎么设？</p>
+    <button class="reveal" type="button">看参考思路</button>
+    <p class="ans">安全场景通常漏报更可怕，所以阈值可以设低一些（如置信度 ≥ 0.4 就报警），宁可多几次人工确认。但误报太多会让值班人员麻木、最终忽略报警。实际做法是结合视频时序：连续多帧都判 fall 才触发，单帧误判被自动过滤。</p></div>
+
+  <div class="quiz"><p>5. 如果让你收集扶梯微调数据，你会注意哪些问题？</p>
+    <button class="reveal" type="button">看参考思路</button>
+    <p class="ans">至少四点：① 角度要和现场摄像头一致；② 覆盖不同光线、人流密度、遮挡情况；③ 正常样本要包含弯腰、蹲下、坐扶梯等「像摔倒但不是」的难例；④ 涉及行人影像要处理隐私与授权，数据脱敏后再用于教学分享。</p></div>
+</section>
+
+<section id="github">
+  <h2><span class="no">§6</span>部署到 GitHub：全班一个链接看全过程</h2>
+  <p class="lede">这一页是单个 <code>index.html</code> 文件、零外部依赖，天生适合 GitHub Pages 免费托管。照下面做，5 分钟得到公开链接。</p>
+  <div class="card">
+    <h3>第一步：建仓库并上传</h3>
+    <p>在 GitHub 新建仓库（如 <code>fall-detection-tutorial</code>，选 Public），把文件按这个结构放进去：</p>
+    <div class="codebox"><span class="lang">仓库结构</span><button class="copybtn" type="button">复制</button>
+<pre>fall-detection-tutorial/
+├── index.html        # 本教学页（单文件，直接托管）
+├── README.md         # 项目说明 + 数据来源署名
+├── train.py          # 训练脚本（§2 第 5 步）
+├── predict.py        # 预测脚本（§2 第 7 步）
+└── requirements.txt  # ultralytics / huggingface_hub 等依赖</pre></div>
+    <p>用命令行推送（也可以在网页上点 Upload files 拖拽上传）：</p>
+    <div class="codebox"><span class="lang">终端 · Git 推送</span><button class="copybtn" type="button">复制</button>
+<pre>git init
+git add .
+git commit -m "扶梯摔倒检测第一阶段: 训练全过程教学页"
+git branch -M main
+git remote add origin https://github.com/你的用户名/fall-detection-tutorial.git
+git push -u origin main</pre></div>
+    <h3 style="margin-top:22px">第二步：开启 GitHub Pages</h3>
+    <ul>
+      <li>打开仓库 <b>Settings → Pages</b></li>
+      <li>Source 选 <b>Deploy from a branch</b>，分支选 <b>main</b>，目录选 <b>/ (root)</b>，点 Save</li>
+      <li>等 1–2 分钟，页面顶部会出现链接：<code>https://你的用户名.github.io/fall-detection-tutorial/</code></li>
+      <li>把链接发到班级群，手机电脑都能打开；以后改了 <code>index.html</code> 重新 push，链接内容自动更新</li>
+    </ul>
+    <div class="warn">⚠️ 两个注意：① 数据集是 CC-BY-4.0，README 里要署名原数据集 <code>neljhoel/Datachallenge_CM4606</code>；② 不要把 4,002 张原图塞进仓库（体积大且没必要），在 README 写清下载方式即可。模型权重只有 3.1 MB，可以放仓库方便学生直接预测。</div>
+    <h3 style="margin-top:22px">学生复现清单</h3>
+    <ul class="check">
+      <li>打开教学链接，通读 §2 八步</li>
+      <li>在 Colab 新建笔记本，复制第 2 步代码下载数据</li>
+      <li>完成打标签与划分，核对 3,401 / 601 两个数字</li>
+      <li>复制训练代码跑 15 轮，对照 §3 曲线看自己的结果</li>
+      <li>改一个参数重跑，在实验报告里解释准确率变化</li>
+    </ul>
+  </div>
+</section>
+
+<section id="next">
+  <h2><span class="no">§7</span>局限与下一步</h2>
+  <div class="grid2">
+    <div class="card" style="margin:0">
+      <h3>当前局限（讲课时要诚实说清）</h3>
+      <ul style="margin:8px 0;padding-left:20px">
+        <li><b>非扶梯专用</b>：通用摔倒场景训练，扶梯机位角度、扶手遮挡都没见过</li>
+        <li><b>类别不平衡</b>：fall 只占 31.8%，摔倒图置信度（0.956）明显低于正常图</li>
+        <li><b>只看单帧</b>：一张图判断，弯腰、蹲下等动作容易误判</li>
+        <li><b>样本验证小</b>：人工抽测只有 6 张，结论以 601 张验证集为准</li>
+      </ul>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>下一步计划</h3>
+      <ul style="margin:8px 0;padding-left:20px">
+        <li><b>扶梯数据微调</b>：采集扶梯场景图片，在当前权重上继续训练</li>
+        <li><b>视频时序判断</b>：连续多帧都判 fall 才报警，压低单帧误报</li>
+        <li><b>导出 ONNX</b>：脱离 PyTorch，部署到边缘设备或浏览器端演示</li>
+        <li><b>从分类到检测</b>：有框标注后升级为目标检测，定位摔倒的人</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3>实验档案卡（写报告时直接引用）</h3>
+    <table>
+      <tbody>
+        <tr><th style="width:34%">任务</th><td>扶梯行人摔倒识别 · 第一阶段基础分类模型</td></tr>
+        <tr><th>数据</th><td>Hugging Face <code>neljhoel/Datachallenge_CM4606</code>（CC-BY-4.0），4,002 张（fall 1,274 / normal 2,728），路径关键词打标签，种子 42，85/15 划分（训练 3,401 / 验证 601）</td></tr>
+        <tr><th>模型</th><td>YOLO11n-cls，1,528,586 参数，3.2 GFLOPs，权重 3.1 MB</td></tr>
+        <tr><th>训练配置</th><td>imgsz 224，batch 64，epochs 15，耗时 17.6 分钟，显存 0.918 GiB</td></tr>
+        <tr><th>环境</th><td>Google Colab 免费 Tesla T4（14 GiB），google-colab-cli 远程执行；Python 3.13.18，PyTorch 2.14.1+cu130，Ultralytics 8.4.268</td></tr>
+        <tr><th>结果</th><td>验证集 Top-1 0.9567（第 13 轮峰值），fitness 0.9784，推理 0.3–1.1 ms/张，6 张样本全对</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  数据来源：Hugging Face 数据集 neljhoel/Datachallenge_CM4606（CC-BY-4.0），本页为教学复盘，数值来自第一阶段真实训练日志。模型为通用摔倒场景基础模型，扶梯现场应用需经扶梯数据微调与现场验证。
+</footer>
+</div>
+
+<script>
+// ---- 逐轮准确率（真实日志，保留三位小数）----
+var ACC=[0.930,0.905,0.915,0.932,0.915,0.917,0.913,0.930,0.942,0.952,0.950,0.952,0.957,0.952,0.948];
+var STAGE=[
+ {to:4, text:"第 1–4 轮 · 起步波动期：准确率在 90.5%–93.2% 间跳动。模型刚开始学，参数变化大，波动正常，看趋势不看单点。"},
+ {to:8, text:"第 5–8 轮 · 平台期：准确率卡在 91.3%–93.0%。模型在消化难例，进步暂时看不见——这时最忌讳提前停训。"},
+ {to:13,text:"第 9–13 轮 · 爬升期：从 94.2% 稳步升到峰值 95.7%。学习率衰减后模型开始精细调整，第 13 轮的权重被保存为 best。"},
+ {to:15,text:"第 14–15 轮 · 轻微回落：95.2% → 94.8%，过拟合苗头出现。继续训未必更好，这正是要保存最佳轮次权重的原因。"}
+];
+var svg=document.getElementById('chart');
+var W=720,H=340,PL=56,PR=20,PT=26,PB=42;
+var YMIN=0.895,YMAX=0.965;
+function X(i){return PL+(W-PL-PR)*i/14;}
+function Y(v){return PT+(H-PT-PB)*(1-(v-YMIN)/(YMAX-YMIN));}
+var NS='http://www.w3.org/2000/svg';
+function el(name,attrs,text){var e=document.createElementNS(NS,name);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);
+  if(text)e.textContent=text; svg.appendChild(e); return e;}
+// gridlines + y labels
+[0.90,0.92,0.94,0.96].forEach(function(v){
+  el('line',{x1:PL,x2:W-PR,y1:Y(v),y2:Y(v),stroke:'currentColor','stroke-opacity':.14});
+  el('text',{x:PL-8,y:Y(v)+4,'text-anchor':'end','font-size':12,fill:'currentColor','fill-opacity':.6},(v*100).toFixed(0)+'%');
+});
+// x labels
+for(var i=0;i<15;i++){
+  el('text',{x:X(i),y:H-16,'text-anchor':'middle','font-size':12,fill:'currentColor','fill-opacity':.6},String(i+1));
+}
+el('text',{x:(PL+W-PR)/2,y:H-1,'text-anchor':'middle','font-size':12,fill:'currentColor','fill-opacity':.6},'Epoch（轮次）');
+// area + line
+var pts=ACC.map(function(v,i){return X(i)+','+Y(v);}).join(' ');
+el('polygon',{points:PL+','+Y(YMIN)+' '+pts+' '+X(14)+','+Y(YMIN),fill:'#0b7a78','fill-opacity':.12});
+el('polyline',{points:pts,fill:'none',stroke:'#0b7a78','stroke-width':3,'stroke-linejoin':'round','stroke-linecap':'round'});
+ACC.forEach(function(v,i){
+  el('circle',{cx:X(i),cy:Y(v),r:4,fill:'#fff',stroke:'#0b7a78','stroke-width':2.5});
+});
+// peak label
+el('text',{x:X(12),y:Y(ACC[12])-14,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#e07a1f'},'峰值 95.7%');
+// highlight marker (moved by slider)
+var halo=el('circle',{r:13,fill:'#e07a1f','fill-opacity':.25});
+var dot=el('circle',{r:7,fill:'#e07a1f',stroke:'#fff','stroke-width':2.5});
+
+var slider=document.getElementById('epochSlider');
+function render(epoch){
+  var i=epoch-1, v=ACC[i];
+  halo.setAttribute('cx',X(i)); halo.setAttribute('cy',Y(v));
+  dot.setAttribute('cx',X(i));  dot.setAttribute('cy',Y(v));
+  document.getElementById('roEpoch').textContent='第 '+epoch+' 轮';
+  document.getElementById('roAcc').textContent=(v*100).toFixed(1)+'%';
+  var d=document.getElementById('roDiff');
+  if(i===0){d.textContent='—';}
+  else{var diff=(v-ACC[i-1])*100;d.textContent=(diff>=0?'+':'')+diff.toFixed(1)+'%';}
+  for(var s=0;s<STAGE.length;s++){if(epoch<=STAGE[s].to){
+    document.getElementById('stageNote').textContent=STAGE[s].text;break;}}
+}
+slider.addEventListener('input',function(){stopPlay();render(+slider.value);});
+render(13);
+
+// play / pause
+var timer=null, playBtn=document.getElementById('playBtn');
+function stopPlay(){if(timer){clearInterval(timer);timer=null;playBtn.textContent='▶ 播放';}}
+playBtn.addEventListener('click',function(){
+  if(timer){stopPlay();return;}
+  var cur=+slider.value; if(cur>=15)cur=0;
+  playBtn.textContent='⏸ 暂停';
+  timer=setInterval(function(){
+    cur++; slider.value=cur; render(cur);
+    if(cur>=15)stopPlay();
+  },750);
+});
+
+// copy buttons
+document.querySelectorAll('.copybtn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var text=btn.parentElement.querySelector('pre').textContent;
+    function done(){btn.textContent='已复制 ✓';setTimeout(function(){btn.textContent='复制';},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallback();});
+    }else fallback();
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=text;
+      ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}catch(e){btn.textContent='请手动复制';}
+      document.body.removeChild(ta);
+    }
+  });
+});
+
+// quiz reveal
+document.querySelectorAll('.quiz .reveal').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var q=btn.parentElement, open=q.classList.toggle('open');
+    btn.textContent=open?'收起参考思路':'看参考思路';
+  });
+});
+</script>
+</body>
+</html>
